@@ -33,6 +33,18 @@ export const mergeRootSelectors = (cssString: string): string => {
 	return mergedRoot + cleanedCss;
 };
 
+export const sanitizeFontFilename = (filename: string): string =>
+	filename
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
+		.replace(/%20|\+/g, "-")
+		.replace(/[\s-]+/g, "-")
+		.replace(/[?[\]\\=:;,'\"&$#*()<>|~`!{}%]/g, "")
+		.replace(/^-+|-+$/g, "");
+
+export const getFontFilename = (fontFamily: string, variantId: string): string =>
+	sanitizeFontFilename(`${fontFamily}-${variantId}.woff2`);
+
 export const applyFontToStylesheet = (fontFamily: string): void => {
 	const fontUrl = `https://fonts.googleapis.com/css2?family=${fontFamily?.replace(" ", "+")}`;
 	const linkElement = document.createElement("link");
